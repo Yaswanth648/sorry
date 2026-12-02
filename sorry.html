@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I&#39;m Sorry, Kiki</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(160deg, #ffd6e6 0%, #f9b8d3 50%, #d9c4fa 100%);
+    color: #5a3442;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .floaty { position: fixed; color: #d9a0ad; opacity: .3; animation: float 6s ease-in-out infinite; pointer-events: none; font-size: 30px; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+
+  .deck { position: relative; width: min(92vw, 380px); height: min(84vh, 620px); }
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0;
+    transform: scale(.98);
+    pointer-events: none;
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .slide.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .slide.left { transform: scale(.98); }
+
+  .box {
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #fff7fb;
+    border-radius: 38px;
+    padding: 22px;
+    box-shadow: 0 18px 40px rgba(170, 90, 120, .18), inset 0 2px 4px rgba(255,255,255,.9), inset 0 -4px 10px rgba(120, 90, 100, .08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .panel {
+    width: 100%;
+    flex: 0 0 44%;
+    border-radius: 28px;
+    background: linear-gradient(180deg, #ffe3f0 0%, #f5a3c7 55%, #d9b3f7 100%);
+    box-shadow: inset 0 4px 12px rgba(180, 110, 130, .15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cat { width: 170px; height: 170px; overflow: visible; }
+
+  /* Cat animations */
+  .body-bob { animation: bob 2.6s ease-in-out infinite; transform-origin: 80px 130px; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .tail { transform-origin: 118px 128px; animation: wag 1.8s ease-in-out infinite; }
+  @keyframes wag { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+  .eyes { transform-origin: center; transform-box: fill-box; animation: blink 4s infinite; }
+  @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .wave { transform-origin: 124px 110px; animation: wave 1.4s ease-in-out infinite; }
+  @keyframes wave { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-22deg); } }
+  .tear { animation: tear 2.2s ease-in infinite; }
+  @keyframes tear { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+  .pulse { transform-origin: center; transform-box: fill-box; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+  .sparkle { transform-origin: center; transform-box: fill-box; animation: twinkle 1.6s ease-in-out infinite; }
+  .sparkle.s2 { animation-delay: .5s; }
+  .sparkle.s3 { animation-delay: 1s; }
+  @keyframes twinkle { 0%,100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+  .envelope { animation: bob 2.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+
+  .title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.3rem;
+    color: #b0245c;
+    line-height: 1.1;
+    margin-top: 18px;
+  }
+  .text { font-size: 1.05rem; line-height: 1.6; margin-top: 8px; padding: 0 6px; color: #7a2f52; }
+  .letter {
+    margin-top: 12px;
+    white-space: pre-line;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    background: #fff;
+    border-radius: 22px;
+    padding: 16px;
+    font-size: .92rem;
+    line-height: 1.6;
+    text-align: left;
+    overflow-y: auto;
+    box-shadow: inset 0 0 0 1px #f1cfdb;
+  }
+  .btn {
+    margin-top: auto;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff7fa8, #a673f0);
+    color: #fff;
+    font: 700 1rem 'Nunito', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(217, 120, 150, .35);
+    transition: transform .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(.97); }
+
+  .dots { position: fixed; bottom: 18px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #f7a8c8; transition: background .3s; }
+  .dot.on { background: #ff5c8a; }
+  .love-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; border-radius: 28px; clip-path: inset(0 round 28px); }
+  .love-bg span {
+    position: absolute; bottom: -40px;
+    color: #ff6f9c; opacity: .7;
+    animation: rise linear infinite;
+  }
+  .love-bg span.lilac { color: #c7a6e0; }
+  .love-bg span.gold { color: #f2c94c; }
+  @keyframes rise {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    15% { opacity: .6; }
+    100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+  }
+  .deck { position: relative; z-index: 1; }
+  .dots { z-index: 1; }
+  .love-bg .balloon { width: 26px; height: 32px; font-size: 0; border-radius: 50% 50% 48% 48%; animation-name: rise-balloon; box-shadow: inset -5px -4px 0 rgba(0,0,0,.08); }
+  @keyframes rise-balloon {
+    0% { transform: translateY(0) rotate(-6deg); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(-300px) rotate(6deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+
+<span class="floaty" style="left:6%; top:10%;">&#9825;</span>
+<span class="floaty" style="right:8%; top:22%; font-size:22px; animation-delay:1.5s;">&#9825;</span>
+<span class="floaty" style="left:10%; bottom:18%; animation-delay:3s;">&#9825;</span>
+<span class="floaty" style="right:10%; bottom:24%; font-size:38px; animation-delay:2s;">&#9825;</span>
+
+<main class="deck" id="deck"></main>
+<div class="dots" id="dots"></div>
+
+<script>
+  // Edit the titles and text to make the slides your own.
+  const slides = [
+    { mood: "hello", title: "Hey you", text: "Can I say something?" },
+    { mood: "think", title: "I've been thinking", text: "I've been thinking about you, and I hate how I made you feel." },
+    { mood: "sorry", title: "I'm really sorry", text: "Laughing at something so personal was a mistake. You trusted me with your feelings, and I didn't take them seriously. That's on me." },
+    { mood: "love", title: "You're not too much", text: "Your feelings matter to me, and I never want you to hold back when something hurts. You can always tell me how you really feel, even if it's messy." },
+    { mood: "better", title: "Can we start over?", text: "I don't want to skip this. I feel bad for hurting you, and I am genuinely sorry." },
+    { mood: "letter", title: "Kiki,", letter: "I'm sorry for laughing when you opened up to me. It hurt you, and I can see that now. You deserve someone who treats your feelings with care, and I want to be that for you. I'd really like the chance to make this right." }
+  ];
+
+  // Animated cat drawn in SVG. Expression and extras depend on the mood.
+  function catSVG(mood) {
+    const face = {
+      hello:  { eyes: '<path d="M58 84 Q64 76 70 84" /><path d="M90 84 Q96 76 102 84" />', mouth: '<path d="M70 98 Q80 108 90 98" />' },
+      sorry:  { eyes: '<ellipse cx="64" cy="86" rx="5" ry="6" class="eyes"/><ellipse cx="96" cy="86" rx="5" ry="6" class="eyes"/>', mouth: '<path d="M70 106 Q80 98 90 106" />' },
+      love:   { eyes: '<path class="pulse" d="M64 90 c-6-10-14-2-6 6 l6 6 l6-6 c8-8 0-16-6-6z" fill="#e8607f" stroke="none"/><path class="pulse" d="M96 90 c-6-10-14-2-6 6 l6 6 l6-6 c8-8 0-16-6-6z" fill="#e8607f" stroke="none"/>', mouth: '<path d="M72 98 Q80 110 88 98" />' },
+      better: { eyes: '<ellipse cx="64" cy="86" rx="5" ry="6" class="eyes"/><ellipse cx="96" cy="86" rx="5" ry="6" class="eyes"/>', mouth: '<path d="M72 100 L88 100" />' },
+      letter: { eyes: '<path d="M58 84 Q64 76 70 84" /><path d="M90 84 Q96 76 102 84" />', mouth: '<path d="M70 98 Q80 108 90 98" />' }
+    , think: { eyes: '<path d="M58 84 Q64 76 70 84" /><path d="M90 84 Q96 76 102 84" />', mouth: '<path d="M72 100 L88 100" />' }
+    }[mood];
+
+    const extras = {
+      hello:  '<g class="wave"><path d="M118 112 q14-18 4-34" stroke="#5a3442" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="122" cy="74" r="8" fill="#fff" stroke="#f1cfdb" stroke-width="2"/></g>',
+      sorry:  '<circle class="tear" cx="104" cy="96" r="4" fill="#9fd3ec"/>',
+      love:   '<path class="sparkle" d="M30 50 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#f4a3b8"/><path class="sparkle s2" d="M132 60 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#f4a3b8"/>',
+      better: '<path class="sparkle" d="M28 60 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#f2c94c"/><path class="sparkle s2" d="M134 52 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#f2c94c"/><path class="sparkle s3" d="M120 30 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#f2c94c"/>',
+      letter: '<g class="envelope"><rect x="52" y="122" width="56" height="34" rx="5" fill="#fff" stroke="#e8a0b0" stroke-width="2"/><path d="M52 126 L80 146 L108 126" fill="none" stroke="#e8a0b0" stroke-width="2"/></g>',
+      think: '<g class="pulse"><circle cx="124" cy="46" r="4" fill="#fff" stroke="#d9a0ad" stroke-width="2"/><circle cx="132" cy="34" r="6" fill="#fff" stroke="#d9a0ad" stroke-width="2"/><ellipse cx="138" cy="18" rx="18" ry="13" fill="#fff" stroke="#d9a0ad" stroke-width="2"/><text x="138" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#b0245c">?</text></g>',
+      hello_extra: ''
+    };
+
+    const paw = mood === 'better'
+      ? '<path d="M116 104 q10-14 14-28" stroke="#5a3442" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="131" cy="74" r="7" fill="#fff" stroke="#f1cfdb" stroke-width="2"/>'
+      : '';
+
+    const earsDroop = mood === 'sorry' ? 'transform="rotate(-14 52 46)"' : '';
+    const earsDroopR = mood === 'sorry' ? 'transform="rotate(14 108 46)"' : '';
+
+    return `
+      <svg class="cat" viewBox="0 0 160 160" aria-hidden="true">
+        <g class="body-bob">
+          <path class="tail" d="M118 128 q28-8 24-34" stroke="#5a3442" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <ellipse cx="80" cy="128" rx="34" ry="24" fill="#fff" stroke="#e8c8d2" stroke-width="2"/>
+          <g ${earsDroop}><path d="M50 62 L46 26 L72 48 Z" fill="#fff" stroke="#e8c8d2" stroke-width="2" stroke-linejoin="round"/></g>
+          <g ${earsDroopR}><path d="M110 62 L114 26 L88 48 Z" fill="#fff" stroke="#e8c8d2" stroke-width="2" stroke-linejoin="round"/></g>
+          <ellipse cx="80" cy="74" rx="36" ry="32" fill="#fff" stroke="#e8c8d2" stroke-width="2"/>
+          <ellipse cx="54" cy="96" rx="7" ry="4.5" fill="#f9b8c9" opacity=".8"/>
+          <ellipse cx="106" cy="96" rx="7" ry="4.5" fill="#f9b8c9" opacity=".8"/>
+          <g fill="none" stroke="#5a3442" stroke-width="3" stroke-linecap="round">${face.eyes}</g>
+          <path d="M77 92 L83 92 L80 96 Z" fill="#e88aa6"/>
+          <g fill="none" stroke="#5a3442" stroke-width="2.5" stroke-linecap="round">${face.mouth}</g>
+          <g stroke="#d9a0ad" stroke-width="1.6" stroke-linecap="round">
+            <path d="M42 90 L24 86"/><path d="M42 98 L24 100"/>
+            <path d="M118 90 L136 86"/><path d="M118 98 L136 100"/>
+          </g>
+          ${paw}
+          ${extras[mood] || ''}
+        </g>
+      </svg>`;
+  }
+
+  // Floating love symbols drifting up the whole page
+  function addLoveSymbols() {
+    const bg = document.createElement('div');
+    bg.className = 'love-bg';
+    const symbols = ['♥', '♡', '❤', '🎈', '✧', '🎈'];
+    const classes = ['', 'lilac', '', 'gold', ''];
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement('span');
+      s.textContent = symbols[i % symbols.length];
+      if (classes[i % classes.length]) s.classList.add(classes[i % classes.length]);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (12 + Math.random() * 26) + 'px';
+      s.style.animationDuration = (7 + Math.random() * 9) + 's';
+      s.style.animationDelay = (-Math.random() * 12) + 's';
+      bg.appendChild(s);
+    }
+    for (let i = 0; i < 4; i++) {
+      const b = document.createElement('span');
+      b.className = 'balloon';
+      b.style.background = ['#ff7fa8', '#b9a2ff', '#ffd27a', '#8fd3ff'][i];
+      b.textContent = '🎈';
+      b.style.left = (8 + Math.random() * 84) + '%';
+      b.style.animationDuration = (6 + Math.random() * 4) + 's';
+      b.style.animationDelay = (-Math.random() * 10) + 's';
+      bg.appendChild(b);
+    }
+    return bg;
+  }
+
+  const deck = document.getElementById('deck');
+  const dotsEl = document.getElementById('dots');
+
+  const els = slides.map((s) => {
+    const el = document.createElement('section');
+    el.className = 'slide';
+    const box = document.createElement('div');
+    box.className = 'box';
+
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.innerHTML = catSVG(s.mood);
+    panel.appendChild(addLoveSymbols());
+    box.appendChild(panel);
+
+    const title = document.createElement('h1');
+    title.className = 'title';
+    title.textContent = s.title;
+    box.appendChild(title);
+
+    if (s.letter) {
+      const l = document.createElement('div');
+      l.className = 'letter';
+      l.textContent = s.letter;
+      box.appendChild(l);
+    } else {
+      const p = document.createElement('p');
+      p.className = 'text';
+      p.textContent = s.text;
+      box.appendChild(p);
+    }
+
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = 'Continue ♥';
+    btn.addEventListener('click', () => go(1));
+    box.appendChild(btn);
+
+    el.appendChild(box);
+    deck.appendChild(el);
+
+    const d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+    return { el, btn };
+  });
+
+  let index = 0;
+
+  function show(i) {
+    els.forEach((s, j) => {
+      s.el.classList.remove('active', 'left');
+      if (j < i) s.el.classList.add('left');
+    });
+    els[i].el.classList.add('active');
+    [...dotsEl.children].forEach((d, j) => d.classList.toggle('on', j === i));
+    els[i].btn.textContent = i === slides.length - 1 ? 'Start over ♥' : 'Continue ♥';
+  }
+
+  function go(step) {
+    index = index + step;
+    if (index >= slides.length) index = 0;
+    show(index);
+  }
+
+  show(0);
+</script>
+</body>
+</html>
